@@ -1,0 +1,16 @@
+:root {
+  --fondo: #f3f6f4;
+  --tinta: #1c2b27;
+  --ok: #1f7a5a;
+  --falla: #b3372d;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fondo); color: var(--tinta); }
+.layout { display: flex; flex-direction: column; height: 100%; }
+.barra { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid #d5ddd9; }
+.barra h1 { font-size: 1.15rem; margin: 0; }
+.estado { margin: 0; font-size: 0.9rem; }
+.estado.ok { color: var(--ok); }
+.estado.falla { color: var(--falla); }
+.mapa { flex: 1; min-height: 0; }
