@@ -14,3 +14,8 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .estado.ok { color: var(--ok); }
 .estado.falla { color: var(--falla); }
 .mapa { flex: 1; min-height: 0; }
+.login { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+.login-form { display: grid; gap: 12px; width: min(100%, 360px); padding: 24px; background: white; border: 1px solid #d5ddd9; }
+.login-form h1 { margin: 0 0 8px; font-size: 1.4rem; }
+.login-form input, .login-form button { padding: 10px; font: inherit; }
+.login-form .falla { color: var(--falla); margin: 0; }

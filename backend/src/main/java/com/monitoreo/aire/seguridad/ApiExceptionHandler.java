@@ -1,0 +1,56 @@
+package com.monitoreo.aire.seguridad;
+
+import com.monitoreo.aire.seguridad.AuthDtos.ErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+    private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
+    ResponseEntity<ErrorResponse> badRequest(Exception ex) {
+        return response(HttpStatus.BAD_REQUEST, "Datos inválidos");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<ErrorResponse> notFound(NoResourceFoundException ex) {
+        return response(HttpStatus.NOT_FOUND, "No encontrado");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ErrorResponse> forbidden(AccessDeniedException ex) {
+        return response(HttpStatus.FORBIDDEN, "Acceso denegado");
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<ErrorResponse> status(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == HttpStatus.CONFLICT) return response(status, "El correo ya está registrado");
+        if (status == HttpStatus.BAD_REQUEST) return response(status, "Datos inválidos");
+        if (status == HttpStatus.UNAUTHORIZED) return response(status, "No autenticado");
+        if (status == HttpStatus.FORBIDDEN) return response(status, "Acceso denegado");
+        if (status == HttpStatus.NOT_FOUND) return response(status, "No encontrado");
+        log.error("Error interno de la API", ex);
+        return response(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno");
+    }
+
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<ErrorResponse> unexpected(Exception ex) {
+        log.error("Error interno de la API", ex);
+        return response(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno");
+    }
+
+    private ResponseEntity<ErrorResponse> response(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message));
+    }
+}
