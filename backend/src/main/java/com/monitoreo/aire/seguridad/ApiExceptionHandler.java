@@ -1,6 +1,7 @@
 package com.monitoreo.aire.seguridad;
 
 import com.monitoreo.aire.seguridad.AuthDtos.ErrorResponse;
+import com.monitoreo.aire.estaciones.CodigoDuplicadoException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     ResponseEntity<ErrorResponse> forbidden(AccessDeniedException ex) {
         return response(HttpStatus.FORBIDDEN, "Acceso denegado");
+    }
+
+    @ExceptionHandler(CodigoDuplicadoException.class)
+    ResponseEntity<ErrorResponse> codigoDuplicado(CodigoDuplicadoException ex) {
+        return response(HttpStatus.CONFLICT, "El código de estación ya existe");
     }
 
     @ExceptionHandler(ResponseStatusException.class)

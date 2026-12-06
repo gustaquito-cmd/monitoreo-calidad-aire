@@ -19,3 +19,12 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .login-form h1 { margin: 0 0 8px; font-size: 1.4rem; }
 .login-form input, .login-form button { padding: 10px; font: inherit; }
 .login-form .falla { color: var(--falla); margin: 0; }
+.secciones { padding: 8px 20px; }
+.estaciones { padding: 0 20px 24px; overflow: auto; }
+.estaciones .falla { color: var(--falla); }
+.tabla-contenedor { overflow-x: auto; }
+.estaciones table { border-collapse: collapse; }
+.estaciones th, .estaciones td { padding: 8px; border: 1px solid #d5ddd9; text-align: left; }
+.estacion-form { display: grid; gap: 10px; max-width: 420px; margin-top: 20px; }
+.estacion-form label { display: grid; gap: 4px; }
+.estacion-form input, .estacion-form textarea { padding: 6px; font: inherit; }

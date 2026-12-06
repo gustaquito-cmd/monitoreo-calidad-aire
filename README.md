@@ -20,6 +20,14 @@ No se crean cuentas de administrador automáticamente. La sesión del navegador
 se conserva solo en la pestaña; cerrar sesión elimina el token del navegador,
 pero no revoca copias del token antes de su vencimiento.
 
+La sección Estaciones permite consultar registros activos e inactivos. ADMIN y
+TECNICO pueden crearlos y editarlos; solo ADMIN puede activar o desactivar.
+La API autenticada ofrece `GET /api/estaciones`, `GET /api/estaciones/{id}`,
+`POST /api/estaciones`, `PUT /api/estaciones/{id}`, `DELETE /api/estaciones/{id}`
+(desactivación lógica) y `PATCH /api/estaciones/{id}/estado` con `{"activa":true}`
+o `{"activa":false}`. Las coordenadas se guardan en PostGIS con SRID 4326;
+la zona y la elevación son opcionales.
+
 Detener: `docker compose down` (conserva datos). Borrar datos: `docker compose down -v`.
 
 ## Modo desarrollo (con recarga automática)
