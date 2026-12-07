@@ -21,7 +21,7 @@ async function apiResponse(path, options = {}) {
   if (!response.ok) {
     const error = new Error(`Error HTTP ${response.status}`)
     error.status = response.status
-    if (options.body instanceof FormData && response.headers.get('Content-Type')?.includes('application/json')) {
+    if ((options.body instanceof FormData || response.status === 422) && response.headers.get('Content-Type')?.includes('application/json')) {
       const datos = await response.json()
       if (datos.error) error.message = datos.error
     }

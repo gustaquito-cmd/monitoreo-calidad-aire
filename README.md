@@ -163,6 +163,18 @@ teselas en caché: mapa simple, PNG 257 ms/683 kB y PDF 463 ms/1.029 kB;
 con IDW y Kriging, PNG 412 ms/712 kB y PDF 482 ms/1.613 kB. Los tiempos y
 tamaños dependen del navegador, la vista y las capas.
 
+Correlación consulta `GET /api/analisis/correlacion` con contaminante, variable
+(`TEMPERATURA` o `VELOCIDAD_VIENTO`), fechas UTC y estación opcional. Para cada
+estación y hora UTC se promedian por separado las mediciones y observaciones
+dentro del intervalo inclusivo y se emparejan solo los buckets coincidentes.
+Se requieren al menos tres pares y variación en ambas series; de otro modo se
+responde 422. Se calcula Pearson y la desviación estándar muestral. La intensidad
+según |r| es muy débil (<0,20), débil (<0,40), moderada (<0,60), fuerte (<0,80)
+o muy fuerte. La dirección del viento se muestra como media circular de contexto,
+no como variable de Pearson. Correlación no implica causalidad.
+El análisis usa dos consultas SQL, o tres al filtrar estación, además de la
+consulta de autenticación; la agregación y el emparejamiento se hacen en PostgreSQL.
+
 Umbrales permite consultar `GET /api/umbrales` (filtro opcional `contaminanteId`)
 y `GET /api/umbrales/{id}`. Solo ADMIN configura con `POST /api/umbrales`,
 `PUT /api/umbrales/{id}` y `DELETE /api/umbrales/{id}`. Los rangos incluyen

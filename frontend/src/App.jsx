@@ -8,6 +8,7 @@ import Analisis from './Analisis'
 import Umbrales from './Umbrales'
 import Zonas from './Zonas'
 import Temporal from './Temporal'
+import Correlacion from './Correlacion'
 import Reportes from './Reportes'
 import Importaciones from './Importaciones'
 import { api, clearToken, getToken } from './api'
@@ -74,10 +75,11 @@ export default function App() {
         <button type="button" onClick={() => setSeccion('umbrales')}>Umbrales</button>{' '}
         <button type="button" onClick={() => setSeccion('zonas')}>Zonas</button>{' '}
         <button type="button" onClick={() => setSeccion('temporal')}>Temporal</button>{' '}
+        <button type="button" onClick={() => setSeccion('correlacion')}>Correlación</button>{' '}
         <button type="button" onClick={() => setSeccion('reportes')}>Reportes</button>{' '}
         {puedeImportar && <button type="button" onClick={() => setSeccion('importaciones')}>Importar datos</button>}
       </nav>
-      {seccion === 'terreno' ? <Suspense fallback={<p role="status">Cargando visor 3D…</p>}><Terreno3D /></Suspense> : seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : seccion === 'temporal' ? <Temporal /> : seccion === 'reportes' ? <Reportes /> : seccion === 'importaciones' && puedeImportar ? <Importaciones /> : <Mapa />}
+      {seccion === 'terreno' ? <Suspense fallback={<p role="status">Cargando visor 3D…</p>}><Terreno3D /></Suspense> : seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : seccion === 'temporal' ? <Temporal /> : seccion === 'correlacion' ? <Correlacion /> : seccion === 'reportes' ? <Reportes /> : seccion === 'importaciones' && puedeImportar ? <Importaciones /> : <Mapa />}
     </div>
   )
 }
