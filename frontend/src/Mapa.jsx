@@ -4,6 +4,7 @@ import { CircleMarker, MapContainer, Marker, Polygon, Popup, TileLayer, useMap }
 import { api } from './api'
 import FiltrosAnalisis from './FiltrosAnalisis'
 import { CapaIdw, FiltrosIdw } from './InterpolacionIdw'
+import { CapaKriging, FiltrosKriging } from './InterpolacionKriging'
 
 const iconos = {
   activa: divIcon({ className: 'marcador-estacion activa', iconSize: [20, 20], iconAnchor: [10, 10] }),
@@ -41,6 +42,8 @@ export default function Mapa() {
   const [errorZonas, setErrorZonas] = useState('')
   const [mostrarIdw, setMostrarIdw] = useState(false)
   const [idw, setIdw] = useState(null)
+  const [mostrarKriging, setMostrarKriging] = useState(false)
+  const [kriging, setKriging] = useState(null)
   const visibles = useMemo(() => estaciones.filter((e) =>
     filtro === 'todas' || e.activa === (filtro === 'activas')), [estaciones, filtro])
 
@@ -85,6 +88,7 @@ export default function Mapa() {
         <label><input type="checkbox" checked={mostrarCalor} onChange={(e) => { setMostrarCalor(e.target.checked); setResultado(null) }} /> Capa de calor (puntos)</label>
         <label><input type="checkbox" checked={mostrarZonas} onChange={(e) => setMostrarZonas(e.target.checked)} /> Zonas de estudio</label>
         <label><input type="checkbox" checked={mostrarIdw} onChange={(e) => { setMostrarIdw(e.target.checked); setIdw(null) }} /> Interpolación IDW</label>
+        <label><input type="checkbox" checked={mostrarKriging} onChange={(e) => { setMostrarKriging(e.target.checked); setKriging(null) }} /> Interpolación Kriging</label>
         {errorZonas && <span className="falla" role="alert">{errorZonas}</span>}
         {cargando && <span role="status">Cargando estaciones…</span>}
         {error && <span className="falla" role="alert">{error} <button type="button" onClick={() => setIntento((n) => n + 1)}>Reintentar</button></span>}
@@ -98,11 +102,13 @@ export default function Mapa() {
         {resultado && <span>{resultado.cantidad === 0 ? 'Sin mediciones para estos filtros.' : `${resultado.cantidad} mediciones`}</span>}
       </div>}
       {mostrarIdw && <FiltrosIdw resultado={idw} onResultado={setIdw} />}
+      {mostrarKriging && <FiltrosKriging resultado={kriging} onResultado={setKriging} />}
       <MapContainer center={[19.43, -99.13]} zoom={6} zoomAnimation={false} className="mapa">
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <AjustarVista estaciones={visibles} />
         {mostrarIdw && <CapaIdw resultado={idw} />}
+        {mostrarKriging && <CapaKriging resultado={kriging} />}
         {mostrarZonas && zonas.map((z) => <Polygon key={z.id}
           positions={z.geometria.coordinates.map((ring) => ring.map(([lon, lat]) => [lat, lon]))}
           pathOptions={{ color: '#555', fillColor: '#999', fillOpacity: 0.15 }}>

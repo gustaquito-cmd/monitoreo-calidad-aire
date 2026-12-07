@@ -161,6 +161,32 @@ revierte sus datos; actívala con `IDW_INTEGRATION_TEST=true`.
 Pendiente técnico no bloqueante: validar el rendimiento con volúmenes reales
 de estaciones y mediciones.
 
+`GET /api/interpolacion/kriging` usa los mismos filtros obligatorios, datos,
+distancias Haversine y cobertura espacial que IDW. Admite `resolucion` entre
+10 y 80 (30 por defecto) y `modeloVariograma` `ESFERICO` (por defecto),
+`EXPONENCIAL` o `GAUSSIANO`. Para limitar el costo cúbico del sistema, admite
+hasta 100 ubicaciones distintas; no trunca estaciones. Se requieren al menos
+tres ubicaciones no colineales y se rechazan separaciones inferiores a 1 cm.
+Kriging combina `-0.0` y `0.0` como la misma coordenada antes de promediar
+estaciones; IDW conserva su tratamiento histórico de esos valores.
+El variograma experimental usa semivarianzas de pares agrupadas por distancia
+en hasta ocho grupos de igual número de pares. Se ajustan nugget y contribución
+estructural no negativos por mínimos cuadrados ponderados por número de pares;
+el rango se busca en 81 valores entre 0,25 y 2 veces la distancia máxima.
+En los modelos exponencial y gaussiano el rango es el alcance práctico
+(aproximadamente 95 % de la contribución). El sill informado es la suma del
+nugget y la contribución estructural. Un ajuste o sistema inestable devuelve
+422. Los datos constantes, con una diferencia máxima no superior a
+`1e-12 * max(1, |mínimo|, |máximo|)`, producen una superficie igual al primer
+valor y varianza cero; en este caso se informan nugget, sill y range como cero,
+sin ajuste.
+El sistema ordinario se resuelve por LU y se verifica su condición por SVD.
+La varianza negativa se limita a cero solamente dentro de una tolerancia de
+`1e-9 * sill`; fuera de ella se rechaza el cálculo. La varianza depende del
+modelo ajustado y no sustituye una validación estadística con datos reales.
+La prueba `KrigingPostgresTest` revierte sus datos y se activa con
+`KRIGING_INTEGRATION_TEST=true`.
+
 `GET /api/analisis/mediciones` exige `contaminanteId` y acepta `desde` y `hasta`
 como instantes UTC inclusivos. Devuelve puntos con el código del contaminante y
 estadísticas del conjunto completo;

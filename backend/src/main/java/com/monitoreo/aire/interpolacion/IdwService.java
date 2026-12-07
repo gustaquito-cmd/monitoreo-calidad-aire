@@ -37,10 +37,13 @@ public class IdwService {
         this.umbrales = umbrales;
     }
 
-    private record Zona(String nombre) {}
-    private record Contaminante(String codigo, String unidad) {}
+    record Zona(String nombre) {}
+    record Contaminante(String codigo, String unidad) {}
     private record Coordenada(double latitud, double longitud) {}
     record Punto(double latitud, double longitud, double valor) {}
+    record Datos(Zona zona, Contaminante contaminante, List<Estacion> estaciones, List<Punto> puntos,
+                 Geometry cobertura) {}
+    record AreaCelda(double latitud, double longitud, List<List<List<List<Double>>>> geometria) {}
 
     @Transactional(readOnly = true)
     public Resultado consultar(int zonaId, int contaminanteId, Instant desde, Instant hasta,
@@ -49,6 +52,37 @@ public class IdwService {
                 || !Double.isFinite(potencia) || potencia < 1 || potencia > 5 || resolucion < 10 || resolucion > 80) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+        Datos datos = cargar(zonaId, contaminanteId, desde, hasta);
+        var configurados = umbrales.listar(contaminanteId);
+        Envelope bounds = datos.cobertura().getEnvelopeInternal();
+        double dx = bounds.getWidth() / resolucion;
+        double dy = bounds.getHeight() / resolucion;
+        List<Celda> celdas = new ArrayList<>();
+        for (int x = 0; x < resolucion; x++) {
+            for (int y = 0; y < resolucion; y++) {
+                double oeste = bounds.getMinX() + x * dx, sur = bounds.getMinY() + y * dy;
+                Geometry recorte = datos.cobertura().intersection(GEOMETRY.toGeometry(new Envelope(oeste, oeste + dx, sur, sur + dy)));
+                if (recorte.isEmpty() || recorte.getDimension() != 2 || recorte.getArea() == 0) continue;
+                Coordinate centro = recorte.getInteriorPoint().getCoordinate();
+                double valor = estimar(centro.y, centro.x, datos.puntos(), potencia);
+                var clasificacion = umbrales.clasificar(contaminanteId, valor, configurados);
+                List<List<List<List<Double>>>> geometria = new ArrayList<>();
+                agregarPoligonos(recorte, geometria);
+                celdas.add(new Celda(centro.y, centro.x, valor, clasificacion.nivel(),
+                        clasificacion.colorHex() == null ? "#666666" : clasificacion.colorHex(), geometria));
+            }
+        }
+        double min = celdas.stream().mapToDouble(Celda::valorEstimado).min().orElseThrow();
+        double max = celdas.stream().mapToDouble(Celda::valorEstimado).max().orElseThrow();
+        double promedio = celdas.stream().mapToDouble(Celda::valorEstimado).average().orElseThrow();
+        Metadata metadata = new Metadata(zonaId, datos.zona().nombre(), contaminanteId, datos.contaminante().codigo(),
+                datos.contaminante().unidad(), desde, hasta, potencia, resolucion, datos.estaciones().size(), celdas.size(),
+                min, max, promedio);
+        return new Resultado("ESTIMADO_IDW", "Promedio espacial estimado para el periodo seleccionado",
+                metadata, datos.estaciones(), celdas, configurados);
+    }
+
+    Datos cargar(int zonaId, int contaminanteId, Instant desde, Instant hasta) {
         Zona zona = jdbc.query("SELECT nombre FROM zona_estudio WHERE id=?",
                 (rs, row) -> new Zona(rs.getString(1)), zonaId).stream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -99,33 +133,26 @@ public class IdwService {
         if (cobertura.isEmpty() || cobertura.getDimension() != 2 || cobertura.getArea() <= 0) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, SIN_COBERTURA);
         }
-        var configurados = umbrales.listar(contaminanteId);
+        return new Datos(zona, contaminante, estaciones, puntos, cobertura);
+    }
+
+    static List<AreaCelda> areas(Geometry cobertura, int resolucion) {
         Envelope bounds = cobertura.getEnvelopeInternal();
         double dx = bounds.getWidth() / resolucion;
         double dy = bounds.getHeight() / resolucion;
-        List<Celda> celdas = new ArrayList<>();
+        List<AreaCelda> celdas = new ArrayList<>();
         for (int x = 0; x < resolucion; x++) {
             for (int y = 0; y < resolucion; y++) {
                 double oeste = bounds.getMinX() + x * dx, sur = bounds.getMinY() + y * dy;
                 Geometry recorte = cobertura.intersection(GEOMETRY.toGeometry(new Envelope(oeste, oeste + dx, sur, sur + dy)));
                 if (recorte.isEmpty() || recorte.getDimension() != 2 || recorte.getArea() == 0) continue;
                 Coordinate centro = recorte.getInteriorPoint().getCoordinate();
-                double valor = estimar(centro.y, centro.x, puntos, potencia);
-                var clasificacion = umbrales.clasificar(contaminanteId, valor, configurados);
                 List<List<List<List<Double>>>> geometria = new ArrayList<>();
                 agregarPoligonos(recorte, geometria);
-                celdas.add(new Celda(centro.y, centro.x, valor, clasificacion.nivel(),
-                        clasificacion.colorHex() == null ? "#666666" : clasificacion.colorHex(), geometria));
+                celdas.add(new AreaCelda(centro.y, centro.x, geometria));
             }
         }
-        double min = celdas.stream().mapToDouble(Celda::valorEstimado).min().orElseThrow();
-        double max = celdas.stream().mapToDouble(Celda::valorEstimado).max().orElseThrow();
-        double promedio = celdas.stream().mapToDouble(Celda::valorEstimado).average().orElseThrow();
-        Metadata metadata = new Metadata(zonaId, zona.nombre(), contaminanteId, contaminante.codigo(),
-                contaminante.unidad(), desde, hasta, potencia, resolucion, estaciones.size(), celdas.size(),
-                min, max, promedio);
-        return new Resultado("ESTIMADO_IDW", "Promedio espacial estimado para el periodo seleccionado",
-                metadata, estaciones, celdas, configurados);
+        return celdas;
     }
 
     static double estimar(double latitud, double longitud, List<Punto> puntos, double potencia) {
@@ -146,7 +173,7 @@ public class IdwService {
         return suma / pesos;
     }
 
-    private static double distancia(double lat1, double lon1, double lat2, double lon2) {
+    static double distancia(double lat1, double lon1, double lat2, double lon2) {
         double a = Math.toRadians(lat2 - lat1), b = Math.toRadians(lon2 - lon1);
         double h = Math.pow(Math.sin(a / 2), 2)
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.pow(Math.sin(b / 2), 2);

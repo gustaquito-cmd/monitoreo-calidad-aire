@@ -61,6 +61,34 @@ class IdwPostgresTest {
     }
 
     @Test
+    void conservaElTratamientoHistoricoDeCerosConSigno() {
+        String s = UUID.randomUUID().toString().substring(0, 8);
+        int zona = jdbc.queryForObject("INSERT INTO zona_estudio(nombre,poligono) VALUES (?,ST_GeomFromText('POLYGON((0 0,2 0,2 2,0 2,0 0))',4326)) RETURNING id", Integer.class, "IDW ceros " + s);
+        int contaminante = jdbc.queryForObject("SELECT id FROM contaminante WHERE codigo='PM2_5'", Integer.class);
+        int positivo = estacion("P" + s, 0.0, 0, null);
+        int negativo = estacion("N" + s, -0.0, 0, null);
+        int este = estacion("E" + s, 2, 0, null);
+        int norte = estacion("N2" + s, 0, 2, null);
+        medicion(positivo, contaminante, 10); medicion(negativo, contaminante, 30);
+        medicion(este, contaminante, 40); medicion(norte, contaminante, 70);
+
+        var resultado = idw.consultar(zona, contaminante, desde, hasta, 2, 10);
+        assertThat(Double.doubleToRawLongBits(resultado.stations().get(0).longitud()))
+                .isEqualTo(Double.doubleToRawLongBits(0.0));
+        assertThat(Double.doubleToRawLongBits(resultado.stations().get(1).longitud()))
+                .isEqualTo(Double.doubleToRawLongBits(-0.0));
+        var celda = resultado.grid().get(0);
+        double anterior = IdwService.estimar(celda.latitud(), celda.longitud(), List.of(
+                new IdwService.Punto(0, 0.0, 10), new IdwService.Punto(0, -0.0, 30),
+                new IdwService.Punto(0, 2, 40), new IdwService.Punto(2, 0, 70)), 2);
+        double normalizado = IdwService.estimar(celda.latitud(), celda.longitud(), List.of(
+                new IdwService.Punto(0, 0, 20), new IdwService.Punto(0, 2, 40),
+                new IdwService.Punto(2, 0, 70)), 2);
+        assertThat(celda.valorEstimado()).isCloseTo(anterior, org.assertj.core.data.Offset.offset(1e-10));
+        assertThat(Math.abs(anterior - normalizado)).isGreaterThan(1e-3);
+    }
+
+    @Test
     void validaParametrosEntidadesYCoberturaInsuficiente() {
         String s = UUID.randomUUID().toString().substring(0, 8);
         int zona = jdbc.queryForObject("INSERT INTO zona_estudio(nombre,poligono) VALUES (?,ST_GeomFromText('POLYGON((0 0,3 0,3 3,0 3,0 0))',4326)) RETURNING id", Integer.class, "IDW " + s);

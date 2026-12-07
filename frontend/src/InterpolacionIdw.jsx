@@ -81,12 +81,16 @@ export function FiltrosIdw({ resultado, onResultado }) {
 export function CapaIdw({ resultado }) {
   const renderer = useMemo(() => canvas({ padding: 0.5 }), [])
   const mapa = useMap()
+  const popupAbierto = useRef(null)
   useEffect(() => () => { if (mapa.hasLayer(renderer)) mapa.removeLayer(renderer) }, [mapa, renderer])
+  useEffect(() => () => {
+    if (popupAbierto.current && mapa.hasLayer(popupAbierto.current)) mapa.closePopup(popupAbierto.current)
+  }, [mapa, resultado])
   if (!resultado) return null
   const { metadata } = resultado
   return resultado.grid.map((celda, i) => <Polygon key={i} positions={celda.geometria} renderer={renderer}
     pathOptions={{ stroke: false, fillColor: celda.colorHex, fillOpacity: 0.5 }}>
-    <Popup><strong>Valor estimado mediante IDW</strong><br />
+    <Popup eventHandlers={{ add: (e) => { popupAbierto.current = e.target } }}><strong>Valor estimado mediante IDW</strong><br />
       {metadata.contaminanteCodigo}: {celda.valorEstimado.toFixed(3)} {metadata.unidad}<br />
       {celda.clasificacion}<br />
       Periodo: {new Date(metadata.desde).toLocaleString()} — {new Date(metadata.hasta).toLocaleString()}
