@@ -45,6 +45,8 @@ public class ZonaEstudioService {
     @Transactional
     public Response crear(Request request) { return guardar(new ZonaEstudio(), request); }
 
+    public void validarGeometria(Geometria geometria) { poligono(geometria); }
+
     @Transactional
     public Response editar(int id, Request request) { return guardar(buscar(id), request); }
 

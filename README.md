@@ -73,6 +73,31 @@ o un conflicto concurrente se revierte la importación completa.
 `ImportacionPostgresTest` usa PostgreSQL y revierte sus datos de prueba; actívala
 con `IMPORTACIONES_INTEGRATION_TEST=true` y la configuración del backend.
 
+También se admiten `POST /api/importaciones/estaciones/excel` y
+`POST /api/importaciones/mediciones/excel`, con la misma parte `archivo`, permisos,
+columnas y validaciones que CSV. El libro debe ser XLSX sin macros; se lee solo
+la primera hoja, con la cabecera en la primera fila. Las filas completamente
+vacías se omiten y los errores indican el número físico de fila de Excel.
+Las celdas numéricas con formato de fecha se interpretan en UTC; las fechas
+escritas como texto deben incluir zona horaria. No se evalúan ni aceptan fórmulas.
+El límite de 512 KiB y 10.000 filas se aplica también a Excel, además de un
+máximo de 16 MiB descomprimidos y 512 entradas ZIP para proteger el procesamiento.
+
+`POST /api/importaciones/zonas/geojson` acepta `Feature` o `FeatureCollection`
+en un archivo `.geojson` o `.json` UTF-8. Cada feature requiere
+`properties.nombre` y una geometría `Polygon` de coordenadas `[longitud, latitud]`;
+`properties.descripcion` es opcional. Se usa SRID 4326 y se rechazan CRS explícitos,
+geometrías no válidas y nombres idénticos tras quitar espacios exteriores, tanto
+frente a zonas existentes como dentro del archivo. Los errores identifican el
+número de feature, comenzando en 1. Se aplican los mismos límites de tamaño y
+10.000 elementos y se guardan únicamente los válidos en una transacción.
+Pendiente técnico no bloqueante: la comprobación de nombres no crea una restricción
+de unicidad en la base; creaciones simultáneas desde otros módulos pueden introducir
+duplicados.
+`ImportacionExcelGeojsonPostgresTest` se activa con
+`IMPORTACIONES_INTEGRATION_TEST=true` y revierte sus datos de prueba.
+Pendiente técnico no bloqueante: medir rendimiento con archivos y volúmenes reales.
+
 La prueba opcional `MedicionPostgresTest` ejecuta filtros contra PostgreSQL real
 y revierte sus datos de prueba. Para incluirla en `mvn test`, define
 `MEDICIONES_INTEGRATION_TEST=true` y configura las variables de conexión y JWT

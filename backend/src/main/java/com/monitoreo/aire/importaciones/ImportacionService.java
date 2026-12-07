@@ -44,27 +44,39 @@ public class ImportacionService {
     private final EstacionRepository estaciones;
     private final ContaminanteRepository contaminantes;
     private final Validator validator;
+    private final ImportacionExcel excel;
 
     public ImportacionService(EstacionService estacionesService, MedicionService medicionesService,
-                              EstacionRepository estaciones, ContaminanteRepository contaminantes, Validator validator) {
+                              EstacionRepository estaciones, ContaminanteRepository contaminantes, Validator validator,
+                              ImportacionExcel excel) {
         this.estacionesService = estacionesService;
         this.medicionesService = medicionesService;
         this.estaciones = estaciones;
         this.contaminantes = contaminantes;
         this.validator = validator;
+        this.excel = excel;
     }
 
     @Transactional
     public Resultado estaciones(MultipartFile archivo) throws IOException {
-        List<CSVRecord> registros = leer(archivo, Set.of("codigo", "nombre", "latitud", "longitud"), Set.of("elevacion"));
+        return procesarEstaciones(leer(archivo, Set.of("codigo", "nombre", "latitud", "longitud"), Set.of("elevacion")));
+    }
+
+    @Transactional
+    public Resultado estacionesExcel(MultipartFile archivo) throws IOException {
+        return procesarEstaciones(excel.leer(archivo, Set.of("codigo", "nombre", "latitud", "longitud"), Set.of("elevacion")));
+    }
+
+    private Resultado procesarEstaciones(List<ImportacionFila> registros) {
         List<ErrorFila> errores = new ArrayList<>();
         List<EstacionDtos.Request> validas = new ArrayList<>();
         Set<String> codigos = new HashSet<>();
         Map<String, Boolean> codigosExistentes = new HashMap<>();
         for (int i = 0; i < registros.size(); i++) {
-            CSVRecord fila = registros.get(i);
-            long numero = i + 2L;
+            ImportacionFila fila = registros.get(i);
+            long numero = fila.numero();
             int antes = errores.size();
+            errores.addAll(fila.errores());
             String codigo = fila.get("codigo").trim(), nombre = fila.get("nombre").trim();
             Double latitud = numero(fila.get("latitud"), numero, "latitud", true, errores);
             Double longitud = numero(fila.get("longitud"), numero, "longitud", true, errores);
@@ -96,15 +108,24 @@ public class ImportacionService {
 
     @Transactional
     public Resultado mediciones(MultipartFile archivo, int usuarioId) throws IOException {
-        List<CSVRecord> registros = leer(archivo, Set.of("estacion_codigo", "contaminante_codigo", "valor", "fecha_hora"), Set.of());
+        return procesarMediciones(leer(archivo, Set.of("estacion_codigo", "contaminante_codigo", "valor", "fecha_hora"), Set.of()), usuarioId);
+    }
+
+    @Transactional
+    public Resultado medicionesExcel(MultipartFile archivo, int usuarioId) throws IOException {
+        return procesarMediciones(excel.leer(archivo, Set.of("estacion_codigo", "contaminante_codigo", "valor", "fecha_hora"), Set.of()), usuarioId);
+    }
+
+    private Resultado procesarMediciones(List<ImportacionFila> registros, int usuarioId) {
         List<ErrorFila> errores = new ArrayList<>();
         List<MedicionDtos.Request> validas = new ArrayList<>();
         Map<String, Optional<Estacion>> estacionesCache = new HashMap<>();
         Map<String, Optional<Contaminante>> contaminantesCache = new HashMap<>();
         for (int i = 0; i < registros.size(); i++) {
-            CSVRecord fila = registros.get(i);
-            long numero = i + 2L;
+            ImportacionFila fila = registros.get(i);
+            long numero = fila.numero();
             int antes = errores.size();
+            errores.addAll(fila.errores());
             String estacionCodigo = fila.get("estacion_codigo").trim();
             String contaminanteCodigo = fila.get("contaminante_codigo").trim();
             Optional<Estacion> estacion = estacionesCache.computeIfAbsent(estacionCodigo, estaciones::findByCodigo);
@@ -154,7 +175,7 @@ public class ImportacionService {
         return null;
     }
 
-    private List<CSVRecord> leer(MultipartFile archivo, Set<String> requeridas, Set<String> opcionales) throws IOException {
+    private List<ImportacionFila> leer(MultipartFile archivo, Set<String> requeridas, Set<String> opcionales) throws IOException {
         String nombre = archivo.getOriginalFilename();
         if (nombre == null || nombre.contains("/") || nombre.contains("\\") || nombre.contains(":")
                 || !nombre.toLowerCase(Locale.ROOT).endsWith(".csv")) {
@@ -181,10 +202,12 @@ public class ImportacionService {
                     || !permitidas.containsAll(cabeceras)) {
                 throw new ImportacionArchivoException("Cabecera CSV inválida o columnas obligatorias faltantes");
             }
-            List<CSVRecord> registros = new ArrayList<>();
+            List<ImportacionFila> registros = new ArrayList<>();
             for (CSVRecord fila : parser) {
                 if (!fila.isConsistent()) throw new ImportacionArchivoException("Cantidad de columnas incorrecta en el CSV");
-                registros.add(fila);
+                Map<String, String> valores = new HashMap<>();
+                for (String cabecera : cabeceras) valores.put(cabecera, fila.get(cabecera));
+                registros.add(new ImportacionFila(registros.size() + 2L, valores, List.of()));
                 if (registros.size() > MAX_FILAS) throw new ImportacionArchivoException("El archivo supera el límite de 10.000 filas");
             }
             if (registros.isEmpty()) throw new ImportacionArchivoException("El archivo CSV no contiene filas de datos");

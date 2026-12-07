@@ -16,7 +16,11 @@ import org.springframework.web.multipart.MultipartFile;
 @PreAuthorize("hasAnyRole('ADMIN','TECNICO')")
 public class ImportacionController {
     private final ImportacionService service;
-    public ImportacionController(ImportacionService service) { this.service = service; }
+    private final ImportacionGeojsonService geojson;
+    public ImportacionController(ImportacionService service, ImportacionGeojsonService geojson) {
+        this.service = service;
+        this.geojson = geojson;
+    }
 
     @PostMapping(value = "/estaciones/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Resultado estaciones(@RequestPart("archivo") MultipartFile archivo) throws IOException {
@@ -26,5 +30,20 @@ public class ImportacionController {
     @PostMapping(value = "/mediciones/csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Resultado mediciones(@RequestPart("archivo") MultipartFile archivo, Authentication authentication) throws IOException {
         return service.mediciones(archivo, Integer.parseInt(authentication.getName()));
+    }
+
+    @PostMapping(value = "/estaciones/excel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Resultado estacionesExcel(@RequestPart("archivo") MultipartFile archivo) throws IOException {
+        return service.estacionesExcel(archivo);
+    }
+
+    @PostMapping(value = "/mediciones/excel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Resultado medicionesExcel(@RequestPart("archivo") MultipartFile archivo, Authentication authentication) throws IOException {
+        return service.medicionesExcel(archivo, Integer.parseInt(authentication.getName()));
+    }
+
+    @PostMapping(value = "/zonas/geojson", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Resultado zonas(@RequestPart("archivo") MultipartFile archivo) throws IOException {
+        return geojson.importar(archivo);
     }
 }

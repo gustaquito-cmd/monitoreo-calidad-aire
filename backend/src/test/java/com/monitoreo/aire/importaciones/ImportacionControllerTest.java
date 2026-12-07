@@ -32,6 +32,7 @@ class ImportacionControllerTest {
     @Autowired JwtEncoder encoder;
     @MockBean UsuarioRepository usuarios;
     @MockBean ImportacionService service;
+    @MockBean ImportacionGeojsonService geojson;
     Rol rol;
     String token;
 
@@ -49,12 +50,16 @@ class ImportacionControllerTest {
         var resultado = new ImportacionDtos.Resultado(1, 1, 0, List.of());
         when(service.estaciones(any())).thenReturn(resultado);
         when(service.mediciones(any(), eq(1))).thenReturn(resultado);
+        when(service.estacionesExcel(any())).thenReturn(resultado);
+        when(service.medicionesExcel(any(), eq(1))).thenReturn(resultado);
+        when(geojson.importar(any())).thenReturn(resultado);
     }
 
     @Test
     void exigeAutenticacionYRolesPermitidosEnAmbosEndpoints() throws Exception {
-        for (String tipo : new String[] {"estaciones", "mediciones"}) {
-            String ruta = "/api/importaciones/" + tipo + "/csv";
+        for (String tipo : new String[] {"estaciones/csv", "mediciones/csv", "estaciones/excel",
+                "mediciones/excel", "zonas/geojson"}) {
+            String ruta = "/api/importaciones/" + tipo;
             MockMultipartFile archivo = new MockMultipartFile("archivo", "prueba.csv", "text/csv", "datos".getBytes());
             mvc.perform(multipart(ruta).file(archivo)).andExpect(status().isUnauthorized());
             for (String nombre : new String[] {"ADMINISTRADOR", "TECNICO"}) {
