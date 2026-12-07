@@ -40,6 +40,39 @@ La base guarda UTC en `fecha_hora`; se toleran hasta cinco minutos futuros. Una
 nueva medición requiere estación activa y su registrador procede de la sesión.
 La edición conserva el registrador original.
 
+Importar datos permite a ADMIN y TECNICO cargar estaciones y mediciones mediante
+`POST /api/importaciones/estaciones/csv` y `POST /api/importaciones/mediciones/csv`,
+respectivamente. Cada solicitud usa `multipart/form-data` con la parte `archivo`.
+Se exige extensión `.csv`, contenido UTF-8 (con BOM opcional), hasta 512 KiB y
+10.000 registros de datos. Se admiten campos entre comillas, comas y saltos de
+línea dentro de campos. La cabecera no cuenta como registro:
+
+```csv
+codigo,nombre,latitud,longitud,elevacion
+EST01,Estación Centro,19.43,-99.13,2240
+```
+
+La columna `elevacion` puede omitirse. Los códigos de estación son únicos y no
+se sobrescriben. El formato de mediciones es:
+
+```csv
+estacion_codigo,contaminante_codigo,valor,fecha_hora
+EST01,PM2_5,12.3,2025-01-01T12:00:00Z
+```
+
+Las mediciones requieren estación activa, contaminante existente, valor finito
+y fecha ISO 8601 con zona, convertida a UTC. Se aplican las mismas restricciones
+de los formularios existentes. Primero se validan todos los registros; después
+se guardan los válidos y se informa cada error de las filas rechazadas. La
+respuesta contiene `totalFilas`, `importadas`, `rechazadas` y `errores`
+(`fila`, `campo`, `mensaje`). La numeración es por registro CSV lógico: cabecera
+1, primera fila de datos 2, incluso si un campo contiene saltos de línea.
+Un archivo vacío, estructura inválida o límite excedido se rechaza completo.
+Los cambios válidos se guardan en una única transacción; ante un error inesperado
+o un conflicto concurrente se revierte la importación completa.
+`ImportacionPostgresTest` usa PostgreSQL y revierte sus datos de prueba; actívala
+con `IMPORTACIONES_INTEGRATION_TEST=true` y la configuración del backend.
+
 La prueba opcional `MedicionPostgresTest` ejecuta filtros contra PostgreSQL real
 y revierte sus datos de prueba. Para incluirla en `mvn test`, define
 `MEDICIONES_INTEGRATION_TEST=true` y configura las variables de conexión y JWT

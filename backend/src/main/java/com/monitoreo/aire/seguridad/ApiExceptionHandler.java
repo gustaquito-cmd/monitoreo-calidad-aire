@@ -6,6 +6,7 @@ import com.monitoreo.aire.umbrales.UmbralConflictoException;
 import com.monitoreo.aire.analisis.LimiteAnalisisException;
 import com.monitoreo.aire.zonas.ZonaEnUsoException;
 import com.monitoreo.aire.reportes.LimiteCsvException;
+import com.monitoreo.aire.importaciones.ImportacionArchivoException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -19,13 +20,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,
-            MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
+            MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class,
+            MissingServletRequestPartException.class})
     ResponseEntity<ErrorResponse> badRequest(Exception ex) {
         return response(HttpStatus.BAD_REQUEST, "Datos inválidos");
     }
@@ -63,6 +67,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(LimiteCsvException.class)
     ResponseEntity<ErrorResponse> limiteCsv(LimiteCsvException ex) {
         return response(HttpStatus.BAD_REQUEST, "El reporte excede el límite máximo de exportación; reduzca el rango de fechas o seleccione una estación.");
+    }
+
+    @ExceptionHandler(ImportacionArchivoException.class)
+    ResponseEntity<ErrorResponse> importacionInvalida(ImportacionArchivoException ex) {
+        return response(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ResponseEntity<ErrorResponse> archivoGrande(MaxUploadSizeExceededException ex) {
+        return response(HttpStatus.PAYLOAD_TOO_LARGE, "El archivo supera el límite de 512 KiB");
     }
 
     @ExceptionHandler(ResponseStatusException.class)

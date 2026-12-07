@@ -9,6 +9,7 @@ import Umbrales from './Umbrales'
 import Zonas from './Zonas'
 import Temporal from './Temporal'
 import Reportes from './Reportes'
+import Importaciones from './Importaciones'
 import { api, clearToken, getToken } from './api'
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
   }, [usuario])
 
   const conectado = estado?.status === 'UP' && estado?.database === 'UP'
+  const puedeImportar = usuario && ['ADMIN', 'TECNICO'].includes(usuario.rol)
 
   if (restaurando) return <p>Comprobando sesión…</p>
   if (sessionError) return <main className="login"><p role="alert">No se pudo comprobar la sesión. Recarga la página para reintentar.</p></main>
@@ -49,7 +51,7 @@ export default function App() {
       <header className="barra">
         <h1>Monitoreo de calidad del aire</h1>
         <span>{usuario.nombre} · {usuario.rol}</span>
-        <button type="button" onClick={() => { clearToken(); setUsuario(null) }}>Cerrar sesión</button>
+        <button type="button" onClick={() => { clearToken(); setUsuario(null); setSeccion('mapa') }}>Cerrar sesión</button>
         <p className={`estado ${conectado ? 'ok' : 'falla'}`}>
           {error
             ? 'Sin conexión con el servidor'
@@ -69,9 +71,10 @@ export default function App() {
         <button type="button" onClick={() => setSeccion('umbrales')}>Umbrales</button>{' '}
         <button type="button" onClick={() => setSeccion('zonas')}>Zonas</button>{' '}
         <button type="button" onClick={() => setSeccion('temporal')}>Temporal</button>{' '}
-        <button type="button" onClick={() => setSeccion('reportes')}>Reportes</button>
+        <button type="button" onClick={() => setSeccion('reportes')}>Reportes</button>{' '}
+        {puedeImportar && <button type="button" onClick={() => setSeccion('importaciones')}>Importar datos</button>}
       </nav>
-      {seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : seccion === 'temporal' ? <Temporal /> : seccion === 'reportes' ? <Reportes /> : <Mapa />}
+      {seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : seccion === 'temporal' ? <Temporal /> : seccion === 'reportes' ? <Reportes /> : seccion === 'importaciones' && puedeImportar ? <Importaciones /> : <Mapa />}
     </div>
   )
 }

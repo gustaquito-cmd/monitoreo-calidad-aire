@@ -16,11 +16,15 @@ async function apiResponse(path, options = {}) {
   const headers = new Headers(options.headers)
   const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (options.body) headers.set('Content-Type', 'application/json')
+  if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
   const response = await fetch(path, { ...options, headers })
   if (!response.ok) {
     const error = new Error(`Error HTTP ${response.status}`)
     error.status = response.status
+    if (options.body instanceof FormData && response.headers.get('Content-Type')?.includes('application/json')) {
+      const datos = await response.json()
+      if (datos.error) error.message = datos.error
+    }
     throw error
   }
   return response
