@@ -147,7 +147,8 @@ Mapa muestra las estaciones activas e inactivas de `GET /api/mapa/estaciones`,
 accesible a todos los roles autenticados. Incluye la última medición y observación
 por estación, ordenadas por fecha y, en caso de empate, por ID ascendente. Los
 marcadores representan el estado de la estación, no el riesgo ambiental. El mapa
-utiliza teselas externas de OpenStreetMap; no realiza interpolación.
+utiliza teselas externas de OpenStreetMap y permite superponer estimaciones IDW
+y Kriging, diferenciadas de las mediciones reales.
 La prueba opcional `MapaPostgresTest` verifica el resumen contra PostgreSQL y
 revierte sus datos; actívala con `MAPA_INTEGRATION_TEST=true` y las variables de
 conexión y JWT del backend.
