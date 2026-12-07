@@ -113,6 +113,24 @@ clasificación, no un nivel de riesgo. `UmbralAnalisisPostgresTest` usa PostgreS
 revierte sus datos; actívala con `FASE6_INTEGRATION_TEST=true` y las variables de
 conexión y JWT del backend.
 
+Temporal permite consultar `GET /api/analisis/temporal` con `contaminanteId`,
+`desde`, `hasta` y `agrupacion` (`DIA`, `SEMANA`, `MES` o `ANIO`), y
+`estacionId` opcional. Los límites son inclusivos y se envían como instantes
+ISO 8601 con zona. Los intervalos son calendarios UTC; la semana comienza el
+lunes. Solo se devuelven intervalos con mediciones. Cada promedio se clasifica
+con los umbrales configurados; el promedio general pondera todas las mediciones.
+`GET /api/analisis/comparacion` recibe `contaminanteId`, `periodoADesde`,
+`periodoAHasta`, `periodoBDesde`, `periodoBHasta` y `estacionId` opcional.
+La diferencia es promedio B menos promedio A, y la variación porcentual es
+esa diferencia dividida entre el promedio A por 100. Si un periodo está vacío,
+sus estadísticas y la comparación son nulas (cantidad cero); si el promedio A
+es cero, la variación es nula. Ambos endpoints requieren autenticación y están
+disponibles para todos los roles. La prueba `TemporalPostgresTest` se ejecuta
+con `TEMPORAL_INTEGRATION_TEST=true` y revierte sus datos de PostgreSQL.
+Pendientes técnicos no bloqueantes: validar el rendimiento del análisis temporal
+con volúmenes reales y evaluar un límite razonable de puntos de serie, tomando
+1.000 como referencia inicial.
+
 Detener: `docker compose down` (conserva datos). Borrar datos: `docker compose down -v`.
 
 ## Modo desarrollo (con recarga automática)

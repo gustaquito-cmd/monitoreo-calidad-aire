@@ -42,3 +42,5 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .idw-controles { padding: 0 20px 10px; }
 .idw-controles .falla { color: var(--falla); }
 .idw-color { display: inline-block; width: 1em; height: 1em; border: 1px solid #333; vertical-align: middle; }
+.temporal-grafica { max-width: 760px; overflow-x: auto; margin: 16px 0; }
+.temporal-grafica svg { width: 100%; min-width: 480px; height: auto; font-size: 11px; }

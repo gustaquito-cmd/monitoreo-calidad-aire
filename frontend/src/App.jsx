@@ -7,6 +7,7 @@ import Mapa from './Mapa'
 import Analisis from './Analisis'
 import Umbrales from './Umbrales'
 import Zonas from './Zonas'
+import Temporal from './Temporal'
 import { api, clearToken, getToken } from './api'
 
 export default function App() {
@@ -65,9 +66,10 @@ export default function App() {
         <button type="button" onClick={() => setSeccion('meteorologia')}>Meteorología</button>{' '}
         <button type="button" onClick={() => setSeccion('analisis')}>Análisis</button>{' '}
         <button type="button" onClick={() => setSeccion('umbrales')}>Umbrales</button>{' '}
-        <button type="button" onClick={() => setSeccion('zonas')}>Zonas</button>
+        <button type="button" onClick={() => setSeccion('zonas')}>Zonas</button>{' '}
+        <button type="button" onClick={() => setSeccion('temporal')}>Temporal</button>
       </nav>
-      {seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : <Mapa />}
+      {seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : seccion === 'temporal' ? <Temporal /> : <Mapa />}
     </div>
   )
 }
