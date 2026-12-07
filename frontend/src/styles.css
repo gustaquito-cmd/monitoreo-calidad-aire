@@ -14,6 +14,13 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .estado.ok { color: var(--ok); }
 .estado.falla { color: var(--falla); }
 .mapa { flex: 1; min-height: 0; }
+.mapa-seccion { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.mapa-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 0 20px 10px; }
+.mapa-controles h2 { margin: 0; font-size: 1.15rem; }
+.mapa-controles .falla { color: var(--falla); }
+.marcador-estacion { border: 3px solid white; box-shadow: 0 0 2px 2px #333; }
+.marcador-estacion.activa { background: #245c9e; border-radius: 50%; }
+.marcador-estacion.inactiva { background: #6a4c80; border-radius: 2px; }
 .login { min-height: 100%; display: grid; place-items: center; padding: 24px; }
 .login-form { display: grid; gap: 12px; width: min(100%, 360px); padding: 24px; background: white; border: 1px solid #d5ddd9; }
 .login-form h1 { margin: 0 0 8px; font-size: 1.4rem; }
