@@ -28,6 +28,33 @@ La API autenticada ofrece `GET /api/estaciones`, `GET /api/estaciones/{id}`,
 o `{"activa":false}`. Las coordenadas se guardan en PostGIS con SRID 4326;
 la zona y la elevación son opcionales.
 
+Terreno 3D permite a todos los roles cargar localmente, sin enviar al servidor,
+un GeoTIFF `.tif`/`.tiff` georreferenciado en EPSG:4326 o un ESRI ASCII Grid
+`.asc` cuyas coordenadas se asumen WGS84. Los archivos admiten hasta 50 MiB y
+10 millones de píxeles; se remuestrean a un máximo de 40.000 vértices. Los
+valores NoData forman huecos y las elevaciones se asumen en metros. Se conservan
+la extensión y los extremos originales en la información mostrada; al reducir,
+los extremos globales se asignan al vértice válido cercano cuando es posible.
+La superficie puede suavizar detalles y omitir extremos aislados por NoData.
+GeoTIFF rotados, con ejes
+invertidos o CRS distinto/desconocido no están soportados.
+El ratón permite rotar, acercar y desplazar; también hay reset de cámara y
+exageración vertical. Se muestran estaciones dentro de la extensión, usando
+su elevación registrada o un muestreo bilineal del terreno reducido. Cuando no
+hay elevación registrada ni datos del terreno en el punto, se omite la estación.
+El marcador se coloca por encima de la superficie aunque la elevación registrada
+sea menor; el panel conserva el valor real. El color representa elevación,
+no contaminación. El visor requiere WebGL.
+
+Medición orientativa local con ASC sintéticos y Node 24 (una ejecución, sin
+incluir lectura de archivo ni GPU):
+
+| Raster | Parseo | Reducción | Vértices | Arrays fuente / render |
+|---|---:|---:|---:|---:|
+| 100 × 100 | 3,37 ms | 8,62 ms | 10.000 | 90 / 90 KB |
+| 300 × 300 | 7,56 ms | 7,78 ms | 40.000 | 810 / 360 KB |
+| 600 × 600 | 26,22 ms | 14,60 ms | 40.000 | 3.240 / 360 KB |
+
 La sección Mediciones permite filtrar por estación, contaminante y rango de fechas.
 `GET /api/contaminantes` y `GET /api/mediciones` están disponibles para todos los
 roles autenticados; ADMIN y TECNICO pueden crear y editar mediante `POST /api/mediciones`

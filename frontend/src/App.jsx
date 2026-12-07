@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Login from './Login'
 import Estaciones from './Estaciones'
 import Mediciones from './Mediciones'
@@ -11,6 +11,8 @@ import Temporal from './Temporal'
 import Reportes from './Reportes'
 import Importaciones from './Importaciones'
 import { api, clearToken, getToken } from './api'
+
+const Terreno3D = lazy(() => import('./Terreno3D'))
 
 export default function App() {
   const [usuario, setUsuario] = useState(null)
@@ -64,6 +66,7 @@ export default function App() {
       </header>
       <nav className="secciones">
         <button type="button" onClick={() => setSeccion('mapa')}>Mapa</button>{' '}
+        <button type="button" onClick={() => setSeccion('terreno')}>Terreno 3D</button>{' '}
         <button type="button" onClick={() => setSeccion('estaciones')}>Estaciones</button>{' '}
         <button type="button" onClick={() => setSeccion('mediciones')}>Mediciones</button>{' '}
         <button type="button" onClick={() => setSeccion('meteorologia')}>Meteorología</button>{' '}
@@ -74,7 +77,7 @@ export default function App() {
         <button type="button" onClick={() => setSeccion('reportes')}>Reportes</button>{' '}
         {puedeImportar && <button type="button" onClick={() => setSeccion('importaciones')}>Importar datos</button>}
       </nav>
-      {seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : seccion === 'temporal' ? <Temporal /> : seccion === 'reportes' ? <Reportes /> : seccion === 'importaciones' && puedeImportar ? <Importaciones /> : <Mapa />}
+      {seccion === 'terreno' ? <Suspense fallback={<p role="status">Cargando visor 3D…</p>}><Terreno3D /></Suspense> : seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : seccion === 'meteorologia' ? <Meteorologia rol={usuario.rol} /> : seccion === 'analisis' ? <Analisis /> : seccion === 'umbrales' ? <Umbrales rol={usuario.rol} /> : seccion === 'zonas' ? <Zonas rol={usuario.rol} /> : seccion === 'temporal' ? <Temporal /> : seccion === 'reportes' ? <Reportes /> : seccion === 'importaciones' && puedeImportar ? <Importaciones /> : <Mapa />}
     </div>
   )
 }
