@@ -75,6 +75,19 @@ No se aceptan rangos solapados para un mismo contaminante. No se proporcionan
 umbrales oficiales: los niveles y colores son configuración del administrador.
 Las mediciones sin rango aplicable aparecen como «Sin clasificación».
 
+Zonas de estudio permite consultar `GET /api/zonas`, `GET /api/zonas/{id}`,
+`GET /api/zonas/{id}/estaciones` y `GET /api/zonas/{id}/estaciones-dentro`.
+ADMIN y TECNICO pueden crear (`POST /api/zonas`) y editar (`PUT /api/zonas/{id}`);
+solo ADMIN elimina (`DELETE /api/zonas/{id}`). Una zona con estaciones o capas
+de terreno asociadas no se puede eliminar. La geometría se envía en el campo
+`geometria` como GeoJSON `Polygon`, con coordenadas `[longitud, latitud]`, anillos
+cerrados y SRID 4326. El mapa permite dibujar y editar el polígono con Leaflet Draw.
+Una estación puede tener `zonaId` nulo o asociarse desde su formulario; la
+asociación no se modifica automáticamente. La consulta espacial usa `ST_Covers`,
+por lo que incluye puntos en el borde, independientemente de su asociación.
+La prueba opcional `ZonaPostgresTest` usa PostgreSQL/PostGIS y revierte sus datos;
+actívala con `ZONAS_INTEGRATION_TEST=true` y la configuración del backend.
+
 `GET /api/analisis/mediciones` exige `contaminanteId` y acepta `desde` y `hasta`
 como instantes UTC inclusivos. Devuelve puntos con el código del contaminante y
 estadísticas del conjunto completo;

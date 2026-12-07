@@ -37,3 +37,5 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .estacion-form input, .estacion-form textarea, .estacion-form select { padding: 6px; font: inherit; }
 .filtros-analisis { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .filtros-analisis label { display: grid; gap: 4px; }
+.zonas-mapa { height: 400px; max-width: 900px; margin: 12px 0; }
+.zonas-lista { display: flex; flex-wrap: wrap; gap: 8px; }
