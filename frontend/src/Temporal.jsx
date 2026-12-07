@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 
-const numero = (n) => n == null ? '—' : new Intl.NumberFormat('es', { maximumFractionDigits: 3 }).format(n)
-const fechaUtc = (valor) => new Date(valor).toLocaleString('es', {
+export const numero = (n) => n == null ? '—' : new Intl.NumberFormat('es', { maximumFractionDigits: 3 }).format(n)
+export const fechaUtc = (valor) => new Date(valor).toLocaleString('es', {
   timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
 }) + ' UTC'
 
-function Grafica({ serie, unidad }) {
+export function Grafica({ serie, unidad }) {
   const width = 720, height = 260, izquierda = 65, derecha = 20, arriba = 20, abajo = 45
   const tiempos = serie.map((p) => new Date(p.inicioPeriodo).getTime())
   const valores = serie.map((p) => p.promedio)

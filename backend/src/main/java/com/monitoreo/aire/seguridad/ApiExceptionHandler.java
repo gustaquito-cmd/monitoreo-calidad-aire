@@ -5,6 +5,7 @@ import com.monitoreo.aire.estaciones.CodigoDuplicadoException;
 import com.monitoreo.aire.umbrales.UmbralConflictoException;
 import com.monitoreo.aire.analisis.LimiteAnalisisException;
 import com.monitoreo.aire.zonas.ZonaEnUsoException;
+import com.monitoreo.aire.reportes.LimiteCsvException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -57,6 +58,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(LimiteAnalisisException.class)
     ResponseEntity<ErrorResponse> limiteAnalisis(LimiteAnalisisException ex) {
         return response(HttpStatus.BAD_REQUEST, "Más de 5000 mediciones; restringe el rango de fechas");
+    }
+
+    @ExceptionHandler(LimiteCsvException.class)
+    ResponseEntity<ErrorResponse> limiteCsv(LimiteCsvException ex) {
+        return response(HttpStatus.BAD_REQUEST, "El reporte excede el límite máximo de exportación; reduzca el rango de fechas o seleccione una estación.");
     }
 
     @ExceptionHandler(ResponseStatusException.class)

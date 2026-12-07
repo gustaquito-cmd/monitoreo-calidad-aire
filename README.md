@@ -131,6 +131,24 @@ Pendientes técnicos no bloqueantes: validar el rendimiento del análisis tempor
 con volúmenes reales y evaluar un límite razonable de puntos de serie, tomando
 1.000 como referencia inicial.
 
+Reportes ofrece `GET /api/reportes/calidad-aire` y
+`GET /api/reportes/calidad-aire.csv` para todos los roles autenticados. Ambos
+requieren `contaminanteId`, `desde` y `hasta`; `estacionId` es opcional.
+Las fechas son instantes UTC inclusivos. El resumen incluye únicamente
+estaciones con mediciones. La serie se agrupa automáticamente por día hasta
+31 días, semana hasta 180, mes hasta 730 y año para rangos mayores; las semanas
+comienzan el lunes UTC. El detalle JSON acepta `page` (desde 0) y `size`
+(por defecto 50, máximo 200). Si no hay datos, las estadísticas son nulas y
+la cantidad es cero.
+
+El CSV UTF-8 contiene el detalle completo hasta 50.000 mediciones; si supera
+ese límite se rechaza la exportación sin truncar. El CSV vacío contiene solo
+los encabezados. Se entrecomillan los campos de texto y se antepone un apóstrofo
+a los que comienzan con `=`, `+`, `-` o `@` (incluso tras espacios iniciales)
+para reducir la inyección de fórmulas en hojas de cálculo. La prueba
+`ReportePostgresTest` usa PostgreSQL y revierte sus datos; actívala con
+`REPORTES_INTEGRATION_TEST=true` y la configuración del backend.
+
 Detener: `docker compose down` (conserva datos). Borrar datos: `docker compose down -v`.
 
 ## Modo desarrollo (con recarga automática)

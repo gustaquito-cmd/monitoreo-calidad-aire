@@ -12,7 +12,7 @@ export function clearToken() {
   sessionStorage.removeItem(TOKEN_KEY)
 }
 
-export async function api(path, options = {}) {
+async function apiResponse(path, options = {}) {
   const headers = new Headers(options.headers)
   const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -23,5 +23,14 @@ export async function api(path, options = {}) {
     error.status = response.status
     throw error
   }
-  return response.json()
+  return response
+}
+
+export async function api(path, options = {}) {
+  return (await apiResponse(path, options)).json()
+}
+
+export async function apiArchivo(path, options = {}) {
+  const response = await apiResponse(path, options)
+  return { blob: await response.blob(), disposition: response.headers.get('Content-Disposition') }
 }
