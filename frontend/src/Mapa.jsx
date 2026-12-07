@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { divIcon } from 'leaflet'
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
 import { api } from './api'
+import FiltrosAnalisis from './FiltrosAnalisis'
 
 const iconos = {
   activa: divIcon({ className: 'marcador-estacion activa', iconSize: [20, 20], iconAnchor: [10, 10] }),
@@ -26,6 +27,9 @@ export default function Mapa() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [intento, setIntento] = useState(0)
+  const [mostrarEstaciones, setMostrarEstaciones] = useState(true)
+  const [mostrarCalor, setMostrarCalor] = useState(false)
+  const [resultado, setResultado] = useState(null)
   const visibles = useMemo(() => estaciones.filter((e) =>
     filtro === 'todas' || e.activa === (filtro === 'activas')), [estaciones, filtro])
 
@@ -56,17 +60,30 @@ export default function Mapa() {
           </select>
         </label>
         <span>● Activa &nbsp; ■ Inactiva — colores por estado, no por riesgo</span>
+        <label><input type="checkbox" checked={mostrarEstaciones} onChange={(e) => setMostrarEstaciones(e.target.checked)} /> Estaciones</label>
+        <label><input type="checkbox" checked={mostrarCalor} onChange={(e) => { setMostrarCalor(e.target.checked); setResultado(null) }} /> Capa de calor (puntos)</label>
         {cargando && <span role="status">Cargando estaciones…</span>}
         {error && <span className="falla" role="alert">{error} <button type="button" onClick={() => setIntento((n) => n + 1)}>Reintentar</button></span>}
         {!cargando && !error && visibles.length === 0 && <span role="status">
           {estaciones.length === 0 ? 'No hay estaciones registradas.' : 'No hay estaciones para el filtro seleccionado.'}
         </span>}
       </div>
+      {mostrarCalor && <div className="mapa-controles">
+        <span>Visualización basada en mediciones registradas; no representa interpolación espacial. Gris: sin clasificación. Los puntos en la misma estación pueden superponerse.</span>
+        <FiltrosAnalisis onResultado={setResultado} />
+        {resultado && <span>{resultado.cantidad === 0 ? 'Sin mediciones para estos filtros.' : `${resultado.cantidad} mediciones`}</span>}
+      </div>}
       <MapContainer center={[19.43, -99.13]} zoom={6} zoomAnimation={false} className="mapa">
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <AjustarVista estaciones={visibles} />
-        {visibles.map((e) => <Marker key={e.id} position={[e.latitud, e.longitud]}
+        {mostrarCalor && resultado?.mediciones.map((m) => <CircleMarker key={m.id}
+          center={[m.latitud, m.longitud]} radius={18}
+          pathOptions={{ color: m.clasificacion?.colorHex ?? '#666666', fillColor: m.clasificacion?.colorHex ?? '#666666', fillOpacity: 0.65 }}>
+          <Popup><strong>{m.estacion}</strong><br />{m.contaminante}: {m.valor} {m.unidad}<br />
+            {m.clasificacion?.nivel ?? 'Sin clasificación'}<br />{new Date(m.fechaHora).toLocaleString()}</Popup>
+        </CircleMarker>)}
+        {mostrarEstaciones && visibles.map((e) => <Marker key={e.id} position={[e.latitud, e.longitud]}
           icon={e.activa ? iconos.activa : iconos.inactiva} title={`${e.nombre} (${e.codigo})`} alt={`${e.nombre} (${e.codigo})`}>
           <Popup>
             <strong>{e.nombre}</strong><br />
@@ -77,6 +94,7 @@ export default function Mapa() {
             Estado: {e.activa ? 'Activa' : 'Inactiva'}
             <h3>Última medición</h3>
             {e.ultimaMedicion ? <div>{e.ultimaMedicion.contaminante}: {e.ultimaMedicion.valor} {e.ultimaMedicion.unidad}<br />
+              Clasificación configurada: {e.ultimaMedicion.clasificacion?.nivel ?? 'Sin clasificación'}<br />
               {new Date(e.ultimaMedicion.fechaHora).toLocaleString()}</div> : <div>Sin mediciones</div>}
             <h3>Última observación meteorológica</h3>
             {e.ultimaMeteorologia ? <div>

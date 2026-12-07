@@ -17,6 +17,7 @@ import com.monitoreo.aire.seguridad.Rol;
 import com.monitoreo.aire.seguridad.SecurityConfig;
 import com.monitoreo.aire.seguridad.Usuario;
 import com.monitoreo.aire.seguridad.UsuarioRepository;
+import com.monitoreo.aire.umbrales.UmbralService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,7 @@ class MapaControllerTest {
     @Autowired JwtEncoder encoder;
     @MockBean UsuarioRepository usuarios;
     @MockBean MapaRepository mapa;
+    @MockBean UmbralService umbrales;
     Rol rol;
     String token;
 
@@ -72,7 +74,7 @@ class MapaControllerTest {
         Instant fecha = Instant.parse("2025-01-02T03:04:05Z");
         when(mapa.listar()).thenReturn(List.of(
                 new Estacion(1, "Con datos", "A", 19, -99, 100.0, true,
-                        new Medicion("PM10", 22, "ug/m3", fecha), new Meteorologia(20.0, 3.0, 90.0, fecha)),
+                        new Medicion(1, "PM10", 22, "ug/m3", fecha, null), new Meteorologia(20.0, 3.0, 90.0, fecha)),
                 new Estacion(2, "Sin datos", "B", 20, -100, null, false, null, null)));
         mvc.perform(get("/api/mapa/estaciones").header("Authorization", token))
                 .andExpect(status().isOk())

@@ -13,8 +13,8 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .estado { margin: 0; font-size: 0.9rem; }
 .estado.ok { color: var(--ok); }
 .estado.falla { color: var(--falla); }
-.mapa { flex: 1; min-height: 0; }
-.mapa-seccion { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.mapa { flex: 1 0 300px; min-height: 300px; }
+.mapa-seccion { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; }
 .mapa-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 0 20px 10px; }
 .mapa-controles h2 { margin: 0; font-size: 1.15rem; }
 .mapa-controles .falla { color: var(--falla); }
@@ -35,3 +35,5 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .estacion-form { display: grid; gap: 10px; max-width: 420px; margin-top: 20px; }
 .estacion-form label { display: grid; gap: 4px; }
 .estacion-form input, .estacion-form textarea, .estacion-form select { padding: 6px; font: inherit; }
+.filtros-analisis { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.filtros-analisis label { display: grid; gap: 4px; }

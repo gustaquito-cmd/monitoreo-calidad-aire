@@ -19,12 +19,12 @@ public class MapaRepository {
         return jdbc.query("""
                 SELECT e.id, e.nombre, e.codigo, ST_Y(e.ubicacion) AS latitud,
                        ST_X(e.ubicacion) AS longitud, e.elevacion_msnm, e.activa,
-                       m.codigo AS contaminante, m.valor, m.unidad, m.fecha_hora AS fecha_medicion,
+                       m.contaminante_id, m.codigo AS contaminante, m.valor, m.unidad, m.fecha_hora AS fecha_medicion,
                        o.temperatura_c, o.viento_velocidad_ms, o.viento_direccion_grados,
                        o.fecha_hora AS fecha_meteorologia
                 FROM estacion e
                 LEFT JOIN LATERAL (
-                    SELECT c.codigo, c.unidad, med.valor, med.fecha_hora
+                    SELECT c.id AS contaminante_id, c.codigo, c.unidad, med.valor, med.fecha_hora
                     FROM medicion med JOIN contaminante c ON c.id = med.contaminante_id
                     WHERE med.estacion_id = e.id
                     ORDER BY med.fecha_hora DESC, med.id ASC LIMIT 1
@@ -39,8 +39,9 @@ public class MapaRepository {
                 """, (rs, row) -> {
             LocalDateTime fechaMedicion = rs.getObject("fecha_medicion", LocalDateTime.class);
             LocalDateTime fechaMeteorologia = rs.getObject("fecha_meteorologia", LocalDateTime.class);
-            Medicion medicion = fechaMedicion == null ? null : new Medicion(rs.getString("contaminante"),
-                    rs.getDouble("valor"), rs.getString("unidad"), fechaMedicion.toInstant(ZoneOffset.UTC));
+            Medicion medicion = fechaMedicion == null ? null : new Medicion(rs.getInt("contaminante_id"),
+                    rs.getString("contaminante"), rs.getDouble("valor"), rs.getString("unidad"),
+                    fechaMedicion.toInstant(ZoneOffset.UTC), null);
             Meteorologia meteorologia = fechaMeteorologia == null ? null : new Meteorologia(
                     rs.getObject("temperatura_c", Double.class), rs.getObject("viento_velocidad_ms", Double.class),
                     rs.getObject("viento_direccion_grados", Double.class), fechaMeteorologia.toInstant(ZoneOffset.UTC));

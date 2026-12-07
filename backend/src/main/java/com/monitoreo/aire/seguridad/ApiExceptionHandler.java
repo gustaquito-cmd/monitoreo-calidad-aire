@@ -2,6 +2,8 @@ package com.monitoreo.aire.seguridad;
 
 import com.monitoreo.aire.seguridad.AuthDtos.ErrorResponse;
 import com.monitoreo.aire.estaciones.CodigoDuplicadoException;
+import com.monitoreo.aire.umbrales.UmbralConflictoException;
+import com.monitoreo.aire.analisis.LimiteAnalisisException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -38,6 +40,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(CodigoDuplicadoException.class)
     ResponseEntity<ErrorResponse> codigoDuplicado(CodigoDuplicadoException ex) {
         return response(HttpStatus.CONFLICT, "El código de estación ya existe");
+    }
+
+    @ExceptionHandler(UmbralConflictoException.class)
+    ResponseEntity<ErrorResponse> umbralSolapado(UmbralConflictoException ex) {
+        return response(HttpStatus.CONFLICT, "El rango se solapa con otro umbral");
+    }
+
+    @ExceptionHandler(LimiteAnalisisException.class)
+    ResponseEntity<ErrorResponse> limiteAnalisis(LimiteAnalisisException ex) {
+        return response(HttpStatus.BAD_REQUEST, "Más de 5000 mediciones; restringe el rango de fechas");
     }
 
     @ExceptionHandler(ResponseStatusException.class)

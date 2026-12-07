@@ -67,6 +67,24 @@ La prueba opcional `MapaPostgresTest` verifica el resumen contra PostgreSQL y
 revierte sus datos; actívala con `MAPA_INTEGRATION_TEST=true` y las variables de
 conexión y JWT del backend.
 
+Umbrales permite consultar `GET /api/umbrales` (filtro opcional `contaminanteId`)
+y `GET /api/umbrales/{id}`. Solo ADMIN configura con `POST /api/umbrales`,
+`PUT /api/umbrales/{id}` y `DELETE /api/umbrales/{id}`. Los rangos incluyen
+`valorDesde` y excluyen `valorHasta`; un límite superior nulo no tiene máximo.
+No se aceptan rangos solapados para un mismo contaminante. No se proporcionan
+umbrales oficiales: los niveles y colores son configuración del administrador.
+Las mediciones sin rango aplicable aparecen como «Sin clasificación».
+
+`GET /api/analisis/mediciones` exige `contaminanteId` y acepta `desde` y `hasta`
+como instantes UTC inclusivos. Devuelve puntos con el código del contaminante y
+estadísticas del conjunto completo;
+si supera 5000 mediciones, solicita reducir el período sin truncar resultados.
+La capa de calor muestra puntos en ubicaciones medidas, no interpolación espacial;
+puntos de una misma estación pueden superponerse. El gris indica ausencia de
+clasificación, no un nivel de riesgo. `UmbralAnalisisPostgresTest` usa PostgreSQL y
+revierte sus datos; actívala con `FASE6_INTEGRATION_TEST=true` y las variables de
+conexión y JWT del backend.
+
 Detener: `docker compose down` (conserva datos). Borrar datos: `docker compose down -v`.
 
 ## Modo desarrollo (con recarga automática)
