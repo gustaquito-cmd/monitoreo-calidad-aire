@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { fechaLocal } from './fechas'
 
 const vacia = { estacionId: '', contaminanteId: '', valor: '', fechaHora: '' }
 const filtrosVacios = { estacionId: '', contaminanteId: '', desde: '', hasta: '' }
@@ -10,12 +11,6 @@ function errorMensaje(error) {
   if (error.status === 404) return 'La medición, estación o contaminante no existe.'
   if (error.status === 400) return 'Revisa los datos, las fechas y que la estación esté activa.'
   return 'No se pudo completar la operación. Inténtalo de nuevo.'
-}
-
-function fechaLocal(utc) {
-  const fecha = new Date(utc)
-  const local = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000)
-  return local.toISOString().slice(0, 23)
 }
 
 export default function Mediciones({ rol }) {

@@ -1,8 +1,6 @@
 package com.monitoreo.aire.mediciones;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import com.monitoreo.aire.estaciones.Estacion;
@@ -12,6 +10,7 @@ import com.monitoreo.aire.mediciones.MedicionDtos.Request;
 import com.monitoreo.aire.mediciones.MedicionDtos.Response;
 import com.monitoreo.aire.seguridad.Usuario;
 import com.monitoreo.aire.seguridad.UsuarioRepository;
+import com.monitoreo.aire.tiempo.FechasUtc;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -50,8 +49,8 @@ public class MedicionService {
             List<Predicate> condiciones = new ArrayList<>();
             if (estacionId != null) condiciones.add(cb.equal(root.get("estacion").get("id"), estacionId));
             if (contaminanteId != null) condiciones.add(cb.equal(root.get("contaminante").get("id"), contaminanteId));
-            if (desde != null) condiciones.add(cb.greaterThanOrEqualTo(root.get("fechaHora"), utc(desde)));
-            if (hasta != null) condiciones.add(cb.lessThanOrEqualTo(root.get("fechaHora"), utc(hasta)));
+            if (desde != null) condiciones.add(cb.greaterThanOrEqualTo(root.get("fechaHora"), FechasUtc.local(desde)));
+            if (hasta != null) condiciones.add(cb.lessThanOrEqualTo(root.get("fechaHora"), FechasUtc.local(hasta)));
             return cb.and(condiciones.toArray(Predicate[]::new));
         };
         return mediciones.findAll(filtros, Sort.by(Sort.Direction.DESC, "fechaHora").and(Sort.by("id")))
@@ -82,7 +81,7 @@ public class MedicionService {
     }
 
     private Response guardar(Medicion medicion, Request request, boolean nueva) {
-        if (!Double.isFinite(request.valor()) || request.fechaHora().isAfter(Instant.now().plusSeconds(300))) {
+        if (!Double.isFinite(request.valor()) || FechasUtc.fueraDeTolerancia(request.fechaHora())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         Estacion estacion = estaciones.findById(request.estacionId())
@@ -90,7 +89,7 @@ public class MedicionService {
         Contaminante contaminante = contaminantes.findById(request.contaminanteId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (nueva && !estacion.isActiva()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        medicion.actualizar(estacion, contaminante, request.valor(), utc(request.fechaHora()));
+        medicion.actualizar(estacion, contaminante, request.valor(), FechasUtc.local(request.fechaHora()));
         return Response.from(mediciones.saveAndFlush(medicion));
     }
 
@@ -98,5 +97,4 @@ public class MedicionService {
         return mediciones.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private static LocalDateTime utc(Instant fecha) { return LocalDateTime.ofInstant(fecha, ZoneOffset.UTC); }
 }

@@ -1,11 +1,10 @@
 package com.monitoreo.aire.mediciones;
 
-import java.time.Instant;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 import com.monitoreo.aire.mediciones.MedicionDtos.ContaminanteResponse;
 import com.monitoreo.aire.mediciones.MedicionDtos.Request;
 import com.monitoreo.aire.mediciones.MedicionDtos.Response;
+import com.monitoreo.aire.tiempo.FechasUtc;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 public class MedicionController {
@@ -37,7 +35,7 @@ public class MedicionController {
                                  @RequestParam(required = false) Integer contaminanteId,
                                  @RequestParam(required = false) String desde,
                                  @RequestParam(required = false) String hasta) {
-        return service.listar(estacionId, contaminanteId, fecha(desde), fecha(hasta));
+        return service.listar(estacionId, contaminanteId, FechasUtc.parse(desde), FechasUtc.parse(hasta));
     }
 
     @GetMapping("/api/mediciones/{id}")
@@ -61,12 +59,4 @@ public class MedicionController {
     @PreAuthorize("hasRole('ADMIN')")
     public Response eliminar(@PathVariable long id) { return service.eliminar(id); }
 
-    private static Instant fecha(String valor) {
-        if (valor == null) return null;
-        try {
-            return Instant.parse(valor);
-        } catch (DateTimeParseException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        }
-    }
 }

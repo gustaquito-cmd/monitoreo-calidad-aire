@@ -45,6 +45,19 @@ y revierte sus datos de prueba. Para incluirla en `mvn test`, define
 `MEDICIONES_INTEGRATION_TEST=true` y configura las variables de conexión y JWT
 como para el backend.
 
+Meteorología ofrece `GET /api/meteorologia`, `GET /api/meteorologia/{id}`,
+`POST /api/meteorologia`, `PUT /api/meteorologia/{id}` y `DELETE /api/meteorologia/{id}`.
+Todos los roles autenticados pueden consultar; ADMIN y TECNICO pueden crear y editar;
+solo ADMIN elimina físicamente. Los filtros `estacionId`, `desde` y `hasta` son
+combinables e inclusivos. Las fechas siguen la convención UTC de mediciones y la
+tolerancia de cinco minutos. Temperatura (°C), velocidad (m/s) y dirección (grados)
+son opcionales individualmente, pero se requiere al menos una; la velocidad debe ser
+no negativa y la dirección debe estar entre 0 y 360 inclusive. Las estaciones deben
+estar activas al crear. La tabla no registra el usuario de la observación.
+La prueba opcional `ObservacionMeteorologicaPostgresTest` usa PostgreSQL real
+y revierte sus datos; actívala con `METEOROLOGIA_INTEGRATION_TEST=true` y las
+variables de conexión y JWT del backend.
+
 Detener: `docker compose down` (conserva datos). Borrar datos: `docker compose down -v`.
 
 ## Modo desarrollo (con recarga automática)
