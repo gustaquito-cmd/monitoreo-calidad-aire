@@ -27,4 +27,4 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .estaciones th, .estaciones td { padding: 8px; border: 1px solid #d5ddd9; text-align: left; }
 .estacion-form { display: grid; gap: 10px; max-width: 420px; margin-top: 20px; }
 .estacion-form label { display: grid; gap: 4px; }
-.estacion-form input, .estacion-form textarea { padding: 6px; font: inherit; }
+.estacion-form input, .estacion-form textarea, .estacion-form select { padding: 6px; font: inherit; }

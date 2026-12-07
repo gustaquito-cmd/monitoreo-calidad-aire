@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { MapContainer, TileLayer } from 'react-leaflet'
 import Login from './Login'
 import Estaciones from './Estaciones'
+import Mediciones from './Mediciones'
 import { api, clearToken, getToken } from './api'
 
 export default function App() {
@@ -55,9 +56,10 @@ export default function App() {
       </header>
       <nav className="secciones">
         <button type="button" onClick={() => setSeccion('mapa')}>Mapa</button>{' '}
-        <button type="button" onClick={() => setSeccion('estaciones')}>Estaciones</button>
+        <button type="button" onClick={() => setSeccion('estaciones')}>Estaciones</button>{' '}
+        <button type="button" onClick={() => setSeccion('mediciones')}>Mediciones</button>
       </nav>
-      {seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : <MapContainer center={[19.43, -99.13]} zoom={6} className="mapa">
+      {seccion === 'estaciones' ? <Estaciones rol={usuario.rol} /> : seccion === 'mediciones' ? <Mediciones rol={usuario.rol} /> : <MapContainer center={[19.43, -99.13]} zoom={6} className="mapa">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

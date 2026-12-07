@@ -28,6 +28,23 @@ La API autenticada ofrece `GET /api/estaciones`, `GET /api/estaciones/{id}`,
 o `{"activa":false}`. Las coordenadas se guardan en PostGIS con SRID 4326;
 la zona y la elevación son opcionales.
 
+La sección Mediciones permite filtrar por estación, contaminante y rango de fechas.
+`GET /api/contaminantes` y `GET /api/mediciones` están disponibles para todos los
+roles autenticados; ADMIN y TECNICO pueden crear y editar mediante `POST /api/mediciones`
+y `PUT /api/mediciones/{id}`. Solo ADMIN puede borrar con `DELETE /api/mediciones/{id}`.
+También se puede consultar `GET /api/mediciones/{id}`. Los filtros `estacionId`,
+`contaminanteId`, `desde` y `hasta` pueden combinarse; las fechas se envían como
+instantes ISO 8601 con zona, por ejemplo `2026-01-01T12:00:00Z`, y los límites son
+inclusivos. El navegador muestra la hora local y la convierte a UTC al enviar.
+La base guarda UTC en `fecha_hora`; se toleran hasta cinco minutos futuros. Una
+nueva medición requiere estación activa y su registrador procede de la sesión.
+La edición conserva el registrador original.
+
+La prueba opcional `MedicionPostgresTest` ejecuta filtros contra PostgreSQL real
+y revierte sus datos de prueba. Para incluirla en `mvn test`, define
+`MEDICIONES_INTEGRATION_TEST=true` y configura las variables de conexión y JWT
+como para el backend.
+
 Detener: `docker compose down` (conserva datos). Borrar datos: `docker compose down -v`.
 
 ## Modo desarrollo (con recarga automática)
