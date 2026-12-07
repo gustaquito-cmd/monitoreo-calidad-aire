@@ -39,3 +39,6 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .filtros-analisis label { display: grid; gap: 4px; }
 .zonas-mapa { height: 400px; max-width: 900px; margin: 12px 0; }
 .zonas-lista { display: flex; flex-wrap: wrap; gap: 8px; }
+.idw-controles { padding: 0 20px 10px; }
+.idw-controles .falla { color: var(--falla); }
+.idw-color { display: inline-block; width: 1em; height: 1em; border: 1px solid #333; vertical-align: middle; }

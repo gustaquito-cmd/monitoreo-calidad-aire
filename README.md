@@ -88,6 +88,21 @@ por lo que incluye puntos en el borde, independientemente de su asociación.
 La prueba opcional `ZonaPostgresTest` usa PostgreSQL/PostGIS y revierte sus datos;
 actívala con `ZONAS_INTEGRATION_TEST=true` y la configuración del backend.
 
+`GET /api/interpolacion/idw` requiere autenticación y acepta `zonaId`,
+`contaminanteId`, `desde` y `hasta` (instantes UTC inclusivos); `potencia`
+(1–5, por defecto 2) y `resolucion` (10–80, por defecto 30) son opcionales.
+Cada estación espacialmente cubierta por la zona aporta el promedio de sus
+mediciones del periodo; estaciones con coordenadas idénticas se combinan con
+el promedio de sus valores representativos. Se requieren al menos tres
+ubicaciones no colineales. La distancia IDW usa Haversine en metros; el área
+de cálculo se recorta a la intersección de la zona y la envolvente convexa.
+La cuadrícula muestra estimaciones del periodo, no mediciones directas ni
+resultados persistidos. Los colores utilizan los umbrales configurados y gris
+para valores sin clasificación. La prueba `IdwPostgresTest` usa PostgreSQL y
+revierte sus datos; actívala con `IDW_INTEGRATION_TEST=true`.
+Pendiente técnico no bloqueante: validar el rendimiento con volúmenes reales
+de estaciones y mediciones.
+
 `GET /api/analisis/mediciones` exige `contaminanteId` y acepta `desde` y `hasta`
 como instantes UTC inclusivos. Devuelve puntos con el código del contaminante y
 estadísticas del conjunto completo;

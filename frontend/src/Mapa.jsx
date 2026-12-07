@@ -3,6 +3,7 @@ import { divIcon } from 'leaflet'
 import { CircleMarker, MapContainer, Marker, Polygon, Popup, TileLayer, useMap } from 'react-leaflet'
 import { api } from './api'
 import FiltrosAnalisis from './FiltrosAnalisis'
+import { CapaIdw, FiltrosIdw } from './InterpolacionIdw'
 
 const iconos = {
   activa: divIcon({ className: 'marcador-estacion activa', iconSize: [20, 20], iconAnchor: [10, 10] }),
@@ -11,6 +12,11 @@ const iconos = {
 
 function AjustarVista({ estaciones }) {
   const mapa = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => mapa.invalidateSize())
+    observer.observe(mapa.getContainer())
+    return () => observer.disconnect()
+  }, [mapa])
   useEffect(() => {
     if (estaciones.length) {
       mapa.fitBounds(estaciones.map((e) => [e.latitud, e.longitud]), { padding: [35, 35], maxZoom: 13, animate: false })
@@ -33,6 +39,8 @@ export default function Mapa() {
   const [mostrarZonas, setMostrarZonas] = useState(false)
   const [zonas, setZonas] = useState([])
   const [errorZonas, setErrorZonas] = useState('')
+  const [mostrarIdw, setMostrarIdw] = useState(false)
+  const [idw, setIdw] = useState(null)
   const visibles = useMemo(() => estaciones.filter((e) =>
     filtro === 'todas' || e.activa === (filtro === 'activas')), [estaciones, filtro])
 
@@ -76,6 +84,7 @@ export default function Mapa() {
         <label><input type="checkbox" checked={mostrarEstaciones} onChange={(e) => setMostrarEstaciones(e.target.checked)} /> Estaciones</label>
         <label><input type="checkbox" checked={mostrarCalor} onChange={(e) => { setMostrarCalor(e.target.checked); setResultado(null) }} /> Capa de calor (puntos)</label>
         <label><input type="checkbox" checked={mostrarZonas} onChange={(e) => setMostrarZonas(e.target.checked)} /> Zonas de estudio</label>
+        <label><input type="checkbox" checked={mostrarIdw} onChange={(e) => { setMostrarIdw(e.target.checked); setIdw(null) }} /> Interpolación IDW</label>
         {errorZonas && <span className="falla" role="alert">{errorZonas}</span>}
         {cargando && <span role="status">Cargando estaciones…</span>}
         {error && <span className="falla" role="alert">{error} <button type="button" onClick={() => setIntento((n) => n + 1)}>Reintentar</button></span>}
@@ -88,10 +97,12 @@ export default function Mapa() {
         <FiltrosAnalisis onResultado={setResultado} />
         {resultado && <span>{resultado.cantidad === 0 ? 'Sin mediciones para estos filtros.' : `${resultado.cantidad} mediciones`}</span>}
       </div>}
+      {mostrarIdw && <FiltrosIdw resultado={idw} onResultado={setIdw} />}
       <MapContainer center={[19.43, -99.13]} zoom={6} zoomAnimation={false} className="mapa">
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <AjustarVista estaciones={visibles} />
+        {mostrarIdw && <CapaIdw resultado={idw} />}
         {mostrarZonas && zonas.map((z) => <Polygon key={z.id}
           positions={z.geometria.coordinates.map((ring) => ring.map(([lon, lat]) => [lat, lon]))}
           pathOptions={{ color: '#555', fillColor: '#999', fillOpacity: 0.15 }}>
