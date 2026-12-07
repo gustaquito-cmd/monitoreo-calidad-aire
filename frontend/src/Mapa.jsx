@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { divIcon } from 'leaflet'
 import { CircleMarker, MapContainer, Marker, Polygon, Popup, TileLayer, useMap } from 'react-leaflet'
 import { api } from './api'
 import FiltrosAnalisis from './FiltrosAnalisis'
 import { CapaIdw, FiltrosIdw } from './InterpolacionIdw'
 import { CapaKriging, FiltrosKriging } from './InterpolacionKriging'
+import ExportarMapa from './ExportarMapa'
 
 const iconos = {
   activa: divIcon({ className: 'marcador-estacion activa', iconSize: [20, 20], iconAnchor: [10, 10] }),
@@ -29,6 +30,7 @@ function AjustarVista({ estaciones }) {
 const valor = (dato, unidad) => dato == null ? '—' : `${dato} ${unidad}`
 
 export default function Mapa() {
+  const mapaRef = useRef(null)
   const [estaciones, setEstaciones] = useState([])
   const [filtro, setFiltro] = useState('todas')
   const [cargando, setCargando] = useState(true)
@@ -89,6 +91,7 @@ export default function Mapa() {
         <label><input type="checkbox" checked={mostrarZonas} onChange={(e) => setMostrarZonas(e.target.checked)} /> Zonas de estudio</label>
         <label><input type="checkbox" checked={mostrarIdw} onChange={(e) => { setMostrarIdw(e.target.checked); setIdw(null) }} /> Interpolación IDW</label>
         <label><input type="checkbox" checked={mostrarKriging} onChange={(e) => { setMostrarKriging(e.target.checked); setKriging(null) }} /> Interpolación Kriging</label>
+        <ExportarMapa mapaRef={mapaRef} estado={{ mostrarEstaciones, visibles, mostrarCalor, resultado, mostrarZonas, zonas, mostrarIdw, idw, mostrarKriging, kriging }} />
         {errorZonas && <span className="falla" role="alert">{errorZonas}</span>}
         {cargando && <span role="status">Cargando estaciones…</span>}
         {error && <span className="falla" role="alert">{error} <button type="button" onClick={() => setIntento((n) => n + 1)}>Reintentar</button></span>}
@@ -103,7 +106,7 @@ export default function Mapa() {
       </div>}
       {mostrarIdw && <FiltrosIdw resultado={idw} onResultado={setIdw} />}
       {mostrarKriging && <FiltrosKriging resultado={kriging} onResultado={setKriging} />}
-      <MapContainer center={[19.43, -99.13]} zoom={6} zoomAnimation={false} className="mapa">
+      <MapContainer ref={mapaRef} center={[19.43, -99.13]} zoom={6} zoomAnimation={false} className="mapa">
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <AjustarVista estaciones={visibles} />

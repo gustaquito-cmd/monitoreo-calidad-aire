@@ -152,6 +152,17 @@ La prueba opcional `MapaPostgresTest` verifica el resumen contra PostgreSQL y
 revierte sus datos; actívala con `MAPA_INTEGRATION_TEST=true` y las variables de
 conexión y JWT del backend.
 
+Los botones Exportar PNG y Exportar PDF capturan la vista y las capas visibles
+del mapa 2D, con atribución, leyendas y metadata de interpolación cuando exista.
+La exportación se realiza en el navegador; requiere que las teselas estén
+cargadas y que su proveedor permita CORS. Si no pueden capturarse se muestra
+un error y no se genera un archivo incompleto.
+
+Medición orientativa en navegador de desarrollo, mapa de 592 × 300 píxeles y
+teselas en caché: mapa simple, PNG 257 ms/683 kB y PDF 463 ms/1.029 kB;
+con IDW y Kriging, PNG 412 ms/712 kB y PDF 482 ms/1.613 kB. Los tiempos y
+tamaños dependen del navegador, la vista y las capas.
+
 Umbrales permite consultar `GET /api/umbrales` (filtro opcional `contaminanteId`)
 y `GET /api/umbrales/{id}`. Solo ADMIN configura con `POST /api/umbrales`,
 `PUT /api/umbrales/{id}` y `DELETE /api/umbrales/{id}`. Los rangos incluyen

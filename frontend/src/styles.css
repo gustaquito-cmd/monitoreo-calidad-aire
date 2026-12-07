@@ -18,6 +18,8 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background
 .mapa-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 0 20px 10px; }
 .mapa-controles h2 { margin: 0; font-size: 1.15rem; }
 .mapa-controles .falla { color: var(--falla); }
+.mapa-exportacion { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mapa-exportacion-mensaje { position: absolute; top: 100%; left: 0; z-index: 1000; width: max-content; max-width: 300px; padding: 6px; background: white; border: 1px solid #d5ddd9; }
 .marcador-estacion { border: 3px solid white; box-shadow: 0 0 2px 2px #333; }
 .marcador-estacion.activa { background: #245c9e; border-radius: 50%; }
 .marcador-estacion.inactiva { background: #6a4c80; border-radius: 2px; }
